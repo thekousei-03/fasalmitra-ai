@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FasalMitra AI — Detect early. Advise smart. Farm better.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F5F7EF;
+    --bg-soft: #EDF1E4;
+    --paper: #FFFFFF;
+    --ink: #1E2A18;
+    --ink-soft: #4B5A42;
+    --soil: #2E2015;
+    --soil-soft: #4A3626;
+    --leaf: #3F6B35;
+    --leaf-deep: #244A20;
+    --leaf-pale: #DCE9D2;
+    --turmeric: #D99A2B;
+    --turmeric-deep: #A8721A;
+    --sky: #3E7291;
+    --sky-pale: #DCEAF0;
+    --alert: #A8402F;
+    --line: #DEE5D4;
+    --shadow: 0 6px 24px rgba(30, 42, 24, 0.08);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3, .display {
+    font-family: 'Zilla Slab', serif;
+    color: var(--soil);
+    margin: 0;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  p { margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  img { max-width: 100%; display: block; }
+  button { font-family: inherit; cursor: pointer; }
+  ::selection { background: var(--turmeric); color: var(--soil); }
+
+  :focus-visible {
+    outline: 2.5px solid var(--sky);
+    outline-offset: 3px;
+  }
+
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  section { padding: 96px 0; }
+  @media (max-width: 720px) {
+    section { padding: 64px 0; }
+    .wrap { padding: 0 20px; }
+  }
+
+  .eyebrow {
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--leaf);
+  }
+
+  /* ---------- NAV ---------- */
+  header.nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(245, 247, 239, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 16px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; font-family: 'Zilla Slab', serif; font-weight: 700; font-size: 21px; color: var(--soil); }
+  .logo svg { width: 26px; height: 26px; flex-shrink: 0; }
+  .nav-links { display: flex; gap: 30px; font-size: 14.5px; font-weight: 600; color: var(--ink-soft); }
+  .nav-links a:hover { color: var(--leaf-deep); }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .lang-toggle {
+    display: flex; border: 1.5px solid var(--line); border-radius: 999px; overflow: hidden; font-size: 13px; font-weight: 700;
+    background: var(--paper);
+  }
+  .lang-toggle button { border: none; background: transparent; padding: 7px 13px; color: var(--ink-soft); }
+  .lang-toggle button.active { background: var(--leaf); color: #fff; }
+  .btn-primary {
+    background: var(--leaf); color: #fff; border: none; border-radius: 999px;
+    padding: 11px 22px; font-weight: 700; font-size: 14.5px;
+    box-shadow: var(--shadow);
+    transition: transform .15s ease, background .15s ease;
+  }
+  .btn-primary:hover { background: var(--leaf-deep); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent; color: var(--soil); border: 1.5px solid var(--soil);
+    border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 14.5px;
+  }
+  .btn-ghost:hover { background: var(--soil); color: #fff; }
+  @media (max-width: 860px) { .nav-links { display: none; } }
+
+  /* ---------- HERO ---------- */
+  .hero { padding-top: 76px; padding-bottom: 40px; overflow: hidden; }
+  .hero-grid {
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 56px; align-items: center;
+  }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: 54px; font-weight: 700; }
+  @media (max-width: 900px) { .hero h1 { font-size: 38px; } }
+  .hero-sub { margin-top: 20px; font-size: 18px; color: var(--ink-soft); max-width: 46ch; }
+  .hero-ctas { margin-top: 32px; display: flex; gap: 14px; flex-wrap: wrap; }
+
+  .stat-strip {
+    margin-top: 48px; display: flex; gap: 0; border-top: 1.5px solid var(--line);
+  }
+  .stat-strip .stat { flex: 1; padding: 18px 20px 0 0; border-right: 1.5px solid var(--line); }
+  .stat-strip .stat:last-child { border-right: none; }
+  .stat .num { font-family: 'Zilla Slab', serif; font-size: 30px; font-weight: 700; color: var(--leaf-deep); }
+  .stat .label { font-size: 12.5px; color: var(--ink-soft); margin-top: 4px; line-height: 1.35; }
+  @media (max-width: 620px) { .stat-strip { flex-direction: column; } .stat-strip .stat { border-right: none; border-bottom: 1.5px solid var(--line); padding-bottom: 16px; } }
+
+  /* signature scan visual */
+  .scan-stage {
+    position: relative; aspect-ratio: 1/1; max-width: 440px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .scan-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1.5px dashed rgba(63,107,53,0.35);
+    animation: spin 26s linear infinite;
+  }
+  .scan-ring.two { inset: 34px; border-color: rgba(217,154,43,0.4); animation-duration: 20s; animation-direction: reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .leaf-clip { width: 62%; position: relative; }
+  .leaf-clip svg { width: 100%; height: 100%; }
+  .scan-line {
+    position: absolute; left: 8%; right: 8%; height: 2.5px;
+    background: linear-gradient(90deg, transparent, var(--turmeric), transparent);
+    box-shadow: 0 0 12px var(--turmeric);
+    animation: sweep 3.2s ease-in-out infinite;
+  }
+  @keyframes sweep { 0%{ top: 14%; opacity: 0; } 10%{opacity:1;} 50% { top: 82%; opacity: 1;} 60%{opacity:0;} 100% { top: 14%; opacity: 0; } }
+  .scan-tag {
+    position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%);
+    background: var(--soil); color: #fff; font-size: 12.5px; font-weight: 700;
+    padding: 7px 16px; border-radius: 999px; white-space: nowrap; box-shadow: var(--shadow);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scan-ring, .scan-line { animation: none; }
+  }
+
+  /* ---------- SECTION HEADERS ---------- */
+  .sec-head { max-width: 640px; margin-bottom: 48px; }
+  .sec-head h2 { font-size: 34px; margin-top: 10px; }
+  .sec-head .desc { margin-top: 14px; font-size: 16.5px; color: var(--ink-soft); }
+
+  /* ---------- WHY IT HAPPENS ---------- */
+  .why-list { display: grid; gap: 0; border-top: 1.5px solid var(--line); }
+  .why-row { display: grid; grid-template-columns: 60px 1fr; gap: 22px; padding: 22px 0; border-bottom: 1.5px solid var(--line); align-items: baseline; }
+  .why-row .n { font-family: 'Zilla Slab', serif; font-size: 22px; color: var(--turmeric-deep); font-weight: 700; }
+  .why-row p { font-size: 16px; color: var(--ink); }
+
+  /* ---------- COMPARISON ---------- */
+  .compare-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  @media (max-width: 900px) { .compare-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .compare-grid { grid-template-columns: 1fr; } }
+  .compare-card { background: var(--paper); border-radius: var(--radius); padding: 24px 20px; border: 1.5px solid var(--line); }
+  .compare-card.hero-card { background: var(--leaf-deep); border-color: var(--leaf-deep); }
+  .compare-card h3 { font-size: 17px; font-weight: 700; margin-bottom: 16px; }
+  .compare-card.hero-card h3, .compare-card.hero-card li { color: #fff; }
+  .compare-card ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .compare-card li { font-size: 14px; color: var(--ink-soft); display: flex; gap: 8px; align-items: flex-start; }
+  .compare-card li svg { flex-shrink: 0; margin-top: 2px; width: 15px; height: 15px; }
+  .compare-card.hero-card li svg { color: var(--turmeric); }
+  .compare-card:not(.hero-card) li svg { color: var(--alert); }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+  .step-card { position: relative; background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 26px 22px 22px; }
+  .step-num { font-family: 'Zilla Slab', serif; font-size: 15px; font-weight: 700; color: var(--turmeric-deep); }
+  .step-icon { width: 40px; height: 40px; border-radius: 10px; background: var(--leaf-pale); color: var(--leaf-deep); display: flex; align-items: center; justify-content: center; margin: 14px 0 16px; }
+  .step-icon svg { width: 21px; height: 21px; }
+  .step-card h3 { font-size: 18px; margin-bottom: 8px; }
+  .step-card p { font-size: 14px; color: var(--ink-soft); }
+
+  /* ---------- DEMO ---------- */
+  .demo-section { background: var(--soil); color: #F2EEE6; }
+  .demo-section .eyebrow { color: var(--turmeric); }
+  .demo-section h2, .demo-section .sec-head .desc { color: #F2EEE6; }
+  .demo-section .sec-head .desc { color: #C9C1B3; }
+  .demo-grid { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 36px; align-items: flex-start; }
+  @media (max-width: 940px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  .upload-box {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px dashed rgba(242,238,230,0.35);
+    border-radius: var(--radius);
+    padding: 28px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 14px;
+  }
+  .upload-box.dragover { border-color: var(--turmeric); background: rgba(217,154,43,0.08); }
+  .upload-box img.preview { max-height: 220px; border-radius: 10px; margin-bottom: 4px; }
+  .upload-icon { width: 46px; height: 46px; border-radius: 50%; background: rgba(242,238,230,0.08); display: flex; align-items: center; justify-content: center; }
+  .upload-icon svg { width: 22px; height: 22px; color: var(--turmeric); }
+  .upload-box .hint { font-size: 13px; color: #B7AF9F; }
+  .file-input { display: none; }
+  .btn-upload { background: var(--turmeric); color: var(--soil); border: none; border-radius: 999px; padding: 11px 22px; font-weight: 700; font-size: 14.5px; }
+  .btn-upload:hover { background: #c98d20; }
+  .btn-analyze { margin-top: 10px; width: 100%; background: var(--leaf); color: #fff; border: none; border-radius: 10px; padding: 13px; font-weight: 700; font-size: 15px; }
+  .btn-analyze:hover { background: var(--leaf-deep); }
+  .btn-analyze:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-clear { margin-top: 8px; background: transparent; border: none; color: #B7AF9F; font-size: 13px; text-decoration: underline; }
+
+  .result-panel { background: #FBF9F4; color: var(--ink); border-radius: var(--radius); padding: 26px; min-height: 340px; }
+  .result-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; height: 100%; min-height: 290px; color: var(--ink-soft); gap: 10px; }
+  .result-empty svg { width: 34px; height: 34px; color: var(--line); }
+  .loading-state { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 290px; gap: 14px; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--leaf-pale); border-top-color: var(--leaf); animation: spin 0.9s linear infinite; }
+  .loading-state p { font-size: 14px; color: var(--ink-soft); }
+
+  .diag-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 1.5px solid var(--line); padding-bottom: 16px; margin-bottom: 16px; }
+  .diag-head h3 { font-size: 21px; }
+  .diag-head .crop { font-size: 13px; color: var(--ink-soft); margin-top: 4px; }
+  .pill { font-size: 11.5px; font-weight: 700; padding: 5px 11px; border-radius: 999px; white-space: nowrap; text-transform: uppercase; letter-spacing: 0.03em; }
+  .pill.sev-low { background: var(--leaf-pale); color: var(--leaf-deep); }
+  .pill.sev-medium { background: #FBE8C6; color: var(--turmeric-deep); }
+  .pill.sev-high { background: #F3D4CE; color: var(--alert); }
+
+  .diag-block { margin-bottom: 18px; }
+  .diag-block h4 { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--leaf-deep); font-weight: 700; margin-bottom: 8px; }
+  .diag-block ul { margin: 0; padding-left: 18px; font-size: 14.5px; color: var(--ink); display: flex; flex-direction: column; gap: 5px; }
+  .diag-block p { font-size: 14.5px; color: var(--ink); }
+  .advisory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 4px; }
+  @media (max-width: 520px) { .advisory-grid { grid-template-columns: 1fr; } }
+  .advisory-card { background: var(--bg-soft); border-radius: 10px; padding: 14px 16px; }
+  .advisory-card .lbl { font-size: 11.5px; font-weight: 700; color: var(--sky); text-transform: uppercase; letter-spacing: 0.06em; display:flex; align-items:center; gap:6px; }
+  .advisory-card .lbl svg { width: 14px; height: 14px; }
+  .advisory-card p { font-size: 13.5px; margin-top: 6px; color: var(--ink-soft); }
+  .note-box { background: var(--sky-pale); border-radius: 10px; padding: 12px 14px; font-size: 13px; color: var(--sky); margin-top: 4px; }
+  .error-box { background: #F3D4CE; color: var(--alert); border-radius: 10px; padding: 14px; font-size: 14px; }
+
+  .mandi-strip { margin-top: 16px; display: flex; gap: 10px; overflow-x: auto; padding-bottom: 2px; }
+  .mandi-chip { flex-shrink: 0; background: var(--paper); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 14px; font-size: 12.5px; }
+  .mandi-chip .crop { font-weight: 700; color: var(--soil); }
+  .mandi-chip .price { color: var(--leaf-deep); font-weight: 700; margin-top: 2px; }
+  .demo-caption { margin-top: 22px; font-size: 12.5px; color: #9C9484; max-width: 60ch; }
+
+  /* ---------- FEATURES ---------- */
+  .feat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  @media (max-width: 900px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .feat-grid { grid-template-columns: 1fr; } }
+  .feat-card { background: var(--paper); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 24px; }
+  .feat-icon { width: 42px; height: 42px; border-radius: 10px; background: var(--sky-pale); color: var(--sky); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; }
+  .feat-icon svg { width: 21px; height: 21px; }
+  .feat-card h3 { font-size: 17px; margin-bottom: 8px; }
+  .feat-card p { font-size: 14px; color: var(--ink-soft); }
+
+  /* ---------- TECH STACK ---------- */
+  .tech-strip { background: var(--bg-soft); }
+  .tech-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+  @media (max-width: 900px) { .tech-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .tech-grid { grid-template-columns: 1fr; } }
+  .tech-col h4 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--leaf-deep); font-weight: 700; margin-bottom: 12px; }
+  .tech-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  .tech-col li { font-size: 14px; color: var(--ink-soft); }
+
+  /* ---------- FOOTER ---------- */
+  footer { background: var(--soil); color: #F2EEE6; padding: 72px 0 40px; text-align: center; }
+  footer h2 { color: #fff; font-size: 32px; }
+  footer .tag { color: var(--turmeric); margin-top: 12px; font-size: 15px; font-weight: 600; }
+  footer .foot-links { margin-top: 34px; display: flex; justify-content: center; gap: 26px; font-size: 13.5px; color: #C9C1B3; }
+  footer .meta { margin-top: 40px; font-size: 12px; color: #8A8272; border-top: 1px solid rgba(242,238,230,0.12); padding-top: 24px; }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21c-4.5-1-8-4.8-8-10 0-3 1.6-6 4-7.5C10 2 13 2 15 3.5c2 1.5 3 4 3 7 0 5-4 9-6 10z"/><path d="M12 21V9"/></svg>
+      <span data-i18n="brand">FasalMitra AI</span>
+    </div>
+    <nav class="nav-links">
+      <a href="#problem" data-i18n="nav1">The Problem</a>
+      <a href="#how" data-i18n="nav2">How it Works</a>
+      <a href="#demo" data-i18n="nav3">Live Demo</a>
+      <a href="#features" data-i18n="nav4">Features</a>
+    </nav>
+    <div class="nav-right">
+      <div class="lang-toggle">
+        <button id="lang-en" class="active">EN</button>
+        <button id="lang-hi">हिं</button>
+      </div>
+      <a href="#demo" class="btn-primary" data-i18n="navCta">Try the Demo</a>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <p class="eyebrow" data-i18n="heroEyebrow">SMART INDIA HACKATHON 2026 · AGRICULTURE, FOODTECH &amp; RURAL DEVELOPMENT</p>
+      <h1 data-i18n="heroTitle" style="margin-top:14px;">Snap a leaf.<br/>Know in seconds.</h1>
+      <p class="hero-sub" data-i18n="heroSub">FasalMitra AI turns any phone camera into a pest &amp; disease diagnosis tool — then tells a farmer exactly what to do next, in their own language, even offline.</p>
+      <div class="hero-ctas">
+        <a href="#demo" class="btn-primary" data-i18n="heroCta1">Try the Live Demo</a>
+        <a href="#how" class="btn-ghost" data-i18n="heroCta2">See How it Works</a>
+      </div>
+      <div class="stat-strip">
+        <div class="stat"><div class="num">15–25%</div><div class="label" data-i18n="stat1">of annual crop yield lost to pests &amp; disease in India</div></div>
+        <div class="stat"><div class="num">85%</div><div class="label" data-i18n="stat2">of Indian farmers are smallholders with limited expert access</div></div>
+        <div class="stat"><div class="num">48–72 hrs</div><div class="label" data-i18n="stat3">average delay before a farmer gets expert diagnosis today</div></div>
+      </div>
+    </div>
+    <div class="scan-stage">
+      <div class="scan-ring"></div>
+      <div class="scan-ring two"></div>
+      <div class="leaf-clip">
+        <svg viewBox="0 0 200 200" fill="none">
+          <path d="M100 178C60 168 30 130 30 90C30 50 60 22 100 22C140 22 170 50 170 90C170 130 140 168 100 178Z" fill="var(--leaf-pale)" stroke="var(--leaf)" stroke-width="2"/>
+          <path d="M100 178V30" stroke="var(--leaf)" stroke-width="1.6"/>
+          <path d="M100 60L72 42M100 90L64 76M100 120L68 112M100 150L76 148" stroke="var(--leaf)" stroke-width="1.2" opacity="0.55"/>
+          <path d="M100 60L128 42M100 90L136 76M100 120L132 112M100 150L124 148" stroke="var(--leaf)" stroke-width="1.2" opacity="0.55"/>
+          <circle cx="118" cy="78" r="4" fill="var(--alert)" opacity="0.85"/>
+          <circle cx="82" cy="112" r="3" fill="var(--alert)" opacity="0.7"/>
+        </svg>
+        <div class="scan-line"></div>
+      </div>
+      <div class="scan-tag" data-i18n="scanTag">Detecting leaf blight…</div>
+    </div>
+  </div>
+</section>
+
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="whyEyebrow">WHY IT HAPPENS</p>
+      <h2 data-i18n="whyTitle">The gap between a sick crop and expert help</h2>
+    </div>
+    <div class="why-list">
+      <div class="why-row"><span class="n">01</span><p data-i18n="why1">Local agri-extension officers are too few for the number of farms they must cover.</p></div>
+      <div class="why-row"><span class="n">02</span><p data-i18n="why2">Farmers rely on guesswork or shopkeepers, often over- or under-applying pesticide.</p></div>
+      <div class="why-row"><span class="n">03</span><p data-i18n="why3">Weather-linked risks — fungal outbreaks, pest cycles — go unpredicted at the farm level.</p></div>
+      <div class="why-row"><span class="n">04</span><p data-i18n="why4">No affordable, offline-friendly tool exists for real-time diagnosis in regional languages.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="background: var(--bg-soft);">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="cmpEyebrow">EXISTING SOLUTIONS FALL SHORT</p>
+      <h2 data-i18n="cmpTitle">Where current channels break down</h2>
+    </div>
+    <div class="compare-grid">
+      <div class="compare-card">
+        <h3 data-i18n="cmp1h">Kisan Call Centres</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp1a">Long wait times</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp1b">Generic, non-visual advice</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp1c">No pest image analysis</span></li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <h3 data-i18n="cmp2h">Local Pesticide Shops</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp2a">Profit-driven suggestions</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp2b">Frequent over-dosing</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp2c">No diagnosis, only sales</span></li>
+        </ul>
+      </div>
+      <div class="compare-card">
+        <h3 data-i18n="cmp3h">Generic Farming Apps</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp3a">English-only interfaces</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp3b">Need constant internet</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="cmp3c">No India-specific crop data</span></li>
+        </ul>
+      </div>
+      <div class="compare-card hero-card">
+        <h3 data-i18n="cmp4h">FasalMitra AI</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="cmp4a">Instant image-based diagnosis</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="cmp4b">Works offline, in regional languages</span></li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="cmp4c">Personalized crop advisory</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="howEyebrow">HOW IT WORKS</p>
+      <h2 data-i18n="howTitle">From a leaf photo to a plan, in four steps</h2>
+      <p class="desc" data-i18n="howDesc">Each step happens in sequence, on-device where possible, so a farmer with patchy signal still gets an answer.</p>
+    </div>
+    <div class="steps">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+        <h3 data-i18n="step1h">Capture</h3>
+        <p data-i18n="step1p">Farmer photographs the affected leaf or crop through the mobile app.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08A3 3 0 0 1 3 13.5a3 3 0 0 1 .34-5.62A2.5 2.5 0 0 1 6.24 4.4 2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08A3 3 0 0 0 21 13.5a3 3 0 0 0-.34-5.62 2.5 2.5 0 0 0-2.9-3.48A2.5 2.5 0 0 0 14.5 2z"/></svg></div>
+        <h3 data-i18n="step2h">Detect</h3>
+        <p data-i18n="step2p">An AI model classifies the pest or disease, even with poor signal.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg></div>
+        <h3 data-i18n="step3h">Advise</h3>
+        <p data-i18n="step3p">The engine cross-checks weather, soil and crop stage for a tailored fix.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">04</span>
+        <div class="step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <h3 data-i18n="step4h">Track</h3>
+        <p data-i18n="step4p">Farmer gets alerts, treatment steps and follow-up reminders.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="demo" class="demo-section">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="demoEyebrow">LIVE DEMO</p>
+      <h2 data-i18n="demoTitle">Try it — upload a crop leaf photo</h2>
+      <p class="desc" data-i18n="demoDesc">This runs a real AI vision analysis on your photo. It's a working prototype, not the final trained model described in the tech stack below.</p>
+    </div>
+    <div class="demo-grid">
+      <div>
+        <div class="upload-box" id="upload-box">
+          <img id="preview-img" class="preview" style="display:none;" alt="Uploaded leaf preview" />
+          <div id="upload-placeholder">
+            <div class="upload-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></div>
+            <p style="font-weight:600;" data-i18n="upTitle">Drop a leaf photo here</p>
+            <p class="hint" data-i18n="upHint">or choose a file — JPG or PNG</p>
+          </div>
+          <input type="file" id="file-input" class="file-input" accept="image/*" />
+          <button class="btn-upload" id="choose-btn" data-i18n="upBtn">Choose Photo</button>
+        </div>
+        <button class="btn-analyze" id="analyze-btn" disabled data-i18n="analyzeBtn">Analyze Leaf</button>
+        <button class="btn-clear" id="clear-btn" style="display:none;" data-i18n="clearBtn">Clear photo</button>
+      </div>
+
+      <div class="result-panel" id="result-panel">
+        <div class="result-empty" id="result-empty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08A3 3 0 0 1 3 13.5a3 3 0 0 1 .34-5.62A2.5 2.5 0 0 1 6.24 4.4 2.5 2.5 0 0 1 9.5 2z"/></svg>
+          <p data-i18n="resultEmpty">Your diagnosis and advisory will appear here.</p>
+        </div>
+      </div>
+    </div>
+    <p class="demo-caption" data-i18n="demoCaption">Weather risk and mandi prices below are sample data for this prototype — production would connect to IMD weather and Agmarknet price APIs as shown in the tech stack.</p>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="eyebrow" data-i18n="featEyebrow">KEY FEATURES</p>
+      <h2 data-i18n="featTitle">Everything a smallholder actually needs</h2>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+        <h3 data-i18n="feat1h">AI Pest &amp; Disease ID</h3>
+        <p data-i18n="feat1p">CNN model trained on Indian crop datasets, 30+ disease classes.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></div>
+        <h3 data-i18n="feat2h">Weather-Linked Alerts</h3>
+        <p data-i18n="feat2p">Predicts outbreak risk using IMD forecast and local sensor data.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-6 4 3 5-8"/></svg></div>
+        <h3 data-i18n="feat3h">Smart Crop Advisory</h3>
+        <p data-i18n="feat3p">Fertilizer, irrigation and sowing guidance tuned to soil and season.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8l6-6 6 6M5 16l6 6 6-6"/><path d="M12 2v20"/></svg></div>
+        <h3 data-i18n="feat4h">Regional Language UI</h3>
+        <p data-i18n="feat4p">Voice and text support in Hindi, and 5+ regional languages.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
+        <h3 data-i18n="feat5h">Offline-First Design</h3>
+        <p data-i18n="feat5p">On-device inference; syncs data automatically when connectivity returns.</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12M8 3v3.5c0 1.5 1 2.5 2 3.5s2 2 2 3.5-1 2.5-2 3.5-2 2-2 3.5V21m8-18v3.5c0 1.5-1 2.5-2 3.5"/></svg></div>
+        <h3 data-i18n="feat6h">Market Price Feed</h3>
+        <p data-i18n="feat6p">Nearby mandi prices to help decide when and where to sell.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="tech-strip">
+  <div class="wrap">
+    <div class="sec-head" style="margin-bottom:36px;">
+      <p class="eyebrow" data-i18n="techEyebrow">TECH STACK</p>
+      <h2 data-i18n="techTitle">A lean stack built for low-end devices</h2>
+    </div>
+    <div class="tech-grid">
+      <div class="tech-col">
+        <h4 data-i18n="tech1h">App Layer</h4>
+        <ul><li>Flutter (cross-platform)</li><li data-i18n="tech1b">Offline-first local DB (SQLite)</li><li data-i18n="tech1c">Voice UI (regional TTS/STT)</li></ul>
+      </div>
+      <div class="tech-col">
+        <h4 data-i18n="tech2h">AI / ML Layer</h4>
+        <ul><li>TensorFlow Lite (on-device CV)</li><li data-i18n="tech2b">CNN trained on PlantVillage + India crop data</li><li data-i18n="tech2c">Weather-risk prediction model</li></ul>
+      </div>
+      <div class="tech-col">
+        <h4 data-i18n="tech3h">Backend &amp; Data</h4>
+        <ul><li>Node.js + Firebase/Cloud backend</li><li>IMD weather API integration</li><li data-i18n="tech3c">Mandi price API (Agmarknet)</li></ul>
+      </div>
+      <div class="tech-col">
+        <h4 data-i18n="tech4h">Optional Hardware</h4>
+        <ul><li data-i18n="tech4a">Low-cost soil moisture/NPK sensor</li><li>ESP32 microcontroller</li><li data-i18n="tech4c">Bluetooth sync to app</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2 data-i18n="footTitle">Thank You</h2>
+    <p class="tag" data-i18n="footTag">FasalMitra AI — Detect early. Advise smart. Farm better.</p>
+    <div class="foot-links">
+      <span data-i18n="footLink1">Team &amp; Roles</span>
+      <span data-i18n="footLink2">Rollout Plan</span>
+      <span data-i18n="footLink3">Questions &amp; Discussion</span>
+    </div>
+    <div class="meta">SIH 2026 · Agriculture, FoodTech &amp; Rural Development · Software Edition</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+
+  /* ---------------- i18n ---------------- */
+  var translations = {
+    en: {}, // defaults are already in the markup
+    hi: {
+      brand: "फसलमित्र AI",
+      nav1: "समस्या", nav2: "कैसे काम करता है", nav3: "लाइव डेमो", nav4: "विशेषताएं", navCta: "डेमो आज़माएं",
+      heroEyebrow: "स्मार्ट इंडिया हैकाथॉन 2026 · कृषि, फूडटेक और ग्रामीण विकास",
+      heroTitle: "एक पत्ती की फोटो लें।\nसेकंडों में जानें।",
+      heroSub: "फसलमित्र AI किसी भी फोन कैमरे को कीट व रोग पहचान उपकरण बनाता है — और तुरंत बताता है कि अगला कदम क्या हो, किसान की अपनी भाषा में, बिना इंटरनेट के भी।",
+      heroCta1: "लाइव डेमो आज़माएं", heroCta2: "जानें यह कैसे काम करता है",
+      stat1: "भारत में हर साल कीट व रोग से नष्ट होने वाली फसल", stat2: "भारतीय किसान लघु व सीमांत हैं, विशेषज्ञ सहायता सीमित",
+      stat3: "आज विशेषज्ञ निदान मिलने में औसत देरी",
+      scanTag: "पत्ती रोग की पहचान हो रही है…",
+      whyEyebrow: "यह क्यों होता है", whyTitle: "बीमार फसल और विशेषज्ञ सहायता के बीच की खाई",
+      why1: "स्थानीय कृषि विस्तार अधिकारी खेतों की संख्या के अनुपात में बहुत कम हैं।",
+      why2: "किसान अंदाज़े या दुकानदारों पर निर्भर रहते हैं, जिससे अक्सर कीटनाशक का अधिक या कम उपयोग होता है।",
+      why3: "मौसम से जुड़े जोखिम — फफूंद प्रकोप, कीट चक्र — खेत स्तर पर पूर्वानुमानित नहीं होते।",
+      why4: "क्षेत्रीय भाषाओं में वास्तविक समय निदान के लिए कोई सस्ता, ऑफलाइन-अनुकूल उपकरण मौजूद नहीं है।",
+      cmpEyebrow: "मौजूदा समाधान अपर्याप्त हैं", cmpTitle: "वर्तमान माध्यम कहां असफल होते हैं",
+      cmp1h: "किसान कॉल सेंटर", cmp1a: "लंबा प्रतीक्षा समय", cmp1b: "सामान्य, गैर-दृश्य सलाह", cmp1c: "कीट छवि विश्लेषण नहीं",
+      cmp2h: "स्थानीय कीटनाशक दुकानें", cmp2a: "लाभ-प्रेरित सुझाव", cmp2b: "अक्सर अधिक खुराक", cmp2c: "निदान नहीं, केवल बिक्री",
+      cmp3h: "सामान्य कृषि ऐप्स", cmp3a: "केवल अंग्रेज़ी इंटरफेस", cmp3b: "निरंतर इंटरनेट आवश्यक", cmp3c: "भारत-विशिष्ट फसल डेटा नहीं",
+      cmp4h: "फसलमित्र AI", cmp4a: "तुरंत छवि-आधारित निदान", cmp4b: "ऑफलाइन व क्षेत्रीय भाषाओं में काम करता है", cmp4c: "व्यक्तिगत फसल सलाह",
+      howEyebrow: "यह कैसे काम करता है", howTitle: "पत्ती की फोटो से योजना तक, चार चरणों में",
+      howDesc: "प्रत्येक चरण क्रम में होता है, जहां संभव हो डिवाइस पर ही, ताकि कमज़ोर सिग्नल वाले किसान को भी जवाब मिले।",
+      step1h: "कैप्चर", step1p: "किसान मोबाइल ऐप से प्रभावित पत्ती या फसल की फोटो लेता है।",
+      step2h: "पहचान", step2p: "एक AI मॉडल कीट या रोग को वर्गीकृत करता है, कमज़ोर सिग्नल में भी।",
+      step3h: "सलाह", step3p: "इंजन मौसम, मिट्टी और फसल चरण की जांच कर उपयुक्त समाधान देता है।",
+      step4h: "ट्रैक", step4p: "किसान को अलर्ट, उपचार के चरण और फॉलो-अप रिमाइंडर मिलते हैं।",
+      demoEyebrow: "लाइव डेमो", demoTitle: "आज़माएं — फसल की पत्ती की फोटो अपलोड करें",
+      demoDesc: "यह आपकी फोटो पर वास्तविक AI विश्लेषण चलाता है। यह एक कार्यशील प्रोटोटाइप है, नीचे बताए गए अंतिम प्रशिक्षित मॉडल जैसा नहीं।",
+      upTitle: "पत्ती की फोटो यहां डालें", upHint: "या फ़ाइल चुनें — JPG या PNG", upBtn: "फोटो चुनें",
+      analyzeBtn: "पत्ती का विश्लेषण करें", clearBtn: "फोटो हटाएं",
+      resultEmpty: "आपका निदान और सलाह यहां दिखाई देगी।",
+      demoCaption: "नीचे मौसम जोखिम और मंडी भाव इस प्रोटोटाइप के लिए नमूना डेटा हैं — उत्पादन संस्करण IMD मौसम और Agmarknet भाव API से जुड़ेगा, जैसा तकनीकी स्टैक में दिखाया गया है।",
+      featEyebrow: "मुख्य विशेषताएं", featTitle: "जो एक लघु किसान को वास्तव में चाहिए",
+      feat1h: "AI कीट व रोग पहचान", feat1p: "भारतीय फसल डेटासेट पर प्रशिक्षित CNN मॉडल, 30+ रोग श्रेणियां।",
+      feat2h: "मौसम-आधारित अलर्ट", feat2p: "IMD पूर्वानुमान और स्थानीय सेंसर डेटा से प्रकोप जोखिम का अनुमान।",
+      feat3h: "स्मार्ट फसल सलाह", feat3p: "मिट्टी व मौसम के अनुसार उर्वरक, सिंचाई और बुवाई मार्गदर्शन।",
+      feat4h: "क्षेत्रीय भाषा UI", feat4p: "हिंदी और 5+ क्षेत्रीय भाषाओं में आवाज़ व टेक्स्ट सहायता।",
+      feat5h: "ऑफलाइन-फर्स्ट डिज़ाइन", feat5p: "डिवाइस पर अनुमान; कनेक्टिविटी लौटने पर स्वतः सिंक।",
+      feat6h: "बाज़ार भाव फीड", feat6p: "कब और कहां बेचना है यह तय करने में मदद हेतु नज़दीकी मंडी भाव।",
+      techEyebrow: "तकनीकी स्टैक", techTitle: "कम क्षमता वाले उपकरणों के लिए बनाया गया हल्का स्टैक",
+      tech1h: "ऐप लेयर", tech1b: "ऑफलाइन-फर्स्ट लोकल DB (SQLite)", tech1c: "आवाज़ UI (क्षेत्रीय TTS/STT)",
+      tech2h: "AI / ML लेयर", tech2b: "PlantVillage + भारत फसल डेटा पर प्रशिक्षित CNN", tech2c: "मौसम-जोखिम पूर्वानुमान मॉडल",
+      tech3h: "बैकएंड व डेटा", tech3c: "मंडी भाव API (Agmarknet)",
+      tech4h: "वैकल्पिक हार्डवेयर", tech4a: "सस्ता मिट्टी नमी/NPK सेंसर", tech4c: "ऐप से ब्लूटूथ सिंक",
+      footTitle: "धन्यवाद", footTag: "फसलमित्र AI — जल्दी पहचानें। स्मार्ट सलाह लें। बेहतर खेती करें।",
+      footLink1: "टीम व भूमिकाएं", footLink2: "रोलआउट योजना", footLink3: "प्रश्न व चर्चा"
+    }
+  };
+
+  var enDefaults = {};
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    enDefaults[el.getAttribute('data-i18n')] = el.innerHTML;
+  });
+
+  function applyLang(lang){
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var key = el.getAttribute('data-i18n');
+      var val = lang === 'hi' ? translations.hi[key] : enDefaults[key];
+      if (val !== undefined) el.innerHTML = val.replace(/\n/g, '<br/>');
+    });
+    document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+    document.getElementById('lang-hi').classList.toggle('active', lang === 'hi');
+  }
+  document.getElementById('lang-en').addEventListener('click', function(){ applyLang('en'); });
+  document.getElementById('lang-hi').addEventListener('click', function(){ applyLang('hi'); });
+
+  /* ---------------- Upload + Demo ---------------- */
+  var fileInput = document.getElementById('file-input');
+  var chooseBtn = document.getElementById('choose-btn');
+  var uploadBox = document.getElementById('upload-box');
+  var previewImg = document.getElementById('preview-img');
+  var placeholder = document.getElementById('upload-placeholder');
+  var analyzeBtn = document.getElementById('analyze-btn');
+  var clearBtn = document.getElementById('clear-btn');
+  var resultPanel = document.getElementById('result-panel');
+  var currentBase64 = null;
+  var currentMediaType = null;
+
+  chooseBtn.addEventListener('click', function(){ fileInput.click(); });
+
+  ['dragover','dragenter'].forEach(function(evt){
+    uploadBox.addEventListener(evt, function(e){ e.preventDefault(); uploadBox.classList.add('dragover'); });
+  });
+  ['dragleave','drop'].forEach(function(evt){
+    uploadBox.addEventListener(evt, function(e){ e.preventDefault(); uploadBox.classList.remove('dragover'); });
+  });
+  uploadBox.addEventListener('drop', function(e){
+    var f = e.dataTransfer.files[0];
+    if (f) handleFile(f);
+  });
+  fileInput.addEventListener('change', function(e){
+    if (e.target.files[0]) handleFile(e.target.files[0]);
+  });
+
+  function handleFile(file){
+    if (!file.type.startsWith('image/')) return;
+    currentMediaType = file.type;
+    var reader = new FileReader();
+    reader.onload = function(e){
+      var dataUrl = e.target.result;
+      currentBase64 = dataUrl.split(',')[1];
+      previewImg.src = dataUrl;
+      previewImg.style.display = 'block';
+      placeholder.style.display = 'none';
+      analyzeBtn.disabled = false;
+      clearBtn.style.display = 'inline-block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearBtn.addEventListener('click', function(){
+    currentBase64 = null;
+    previewImg.style.display = 'none';
+    placeholder.style.display = 'flex';
+    analyzeBtn.disabled = true;
+    clearBtn.style.display = 'none';
+    fileInput.value = '';
+    resultPanel.innerHTML = document.getElementById('result-empty').outerHTML;
+  });
+
+  function iconSvg(name){
+    var icons = {
+      cloud: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>',
+      rupee: '<path d="M6 3h12M8 3v3.5c0 1.5 1 2.5 2 3.5s2 2 2 3.5-1 2.5-2 3.5-2 2-2 3.5V21m8-18v3.5c0 1.5-1 2.5-2 3.5"/>'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + icons[name] + '</svg>';
+  }
+
+  var mandiSample = [
+    { crop: 'Wheat', price: '₹2,180 / qtl' },
+    { crop: 'Cotton', price: '₹6,920 / qtl' },
+    { crop: 'Tomato', price: '₹1,340 / qtl' },
+    { crop: 'Soybean', price: '₹4,050 / qtl' }
+  ];
+
+  function severityPillClass(sev){
+    if (sev === 'high') return 'sev-high';
+    if (sev === 'medium') return 'sev-medium';
+    return 'sev-low';
+  }
+
+  analyzeBtn.addEventListener('click', function(){
+    if (!currentBase64) return;
+    analyzeBtn.disabled = true;
+    resultPanel.innerHTML =
+      '<div class="loading-state"><div class="spinner"></div><p>Analyzing leaf image…</p></div>';
+
+    fetch("/api/diagnose", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ base64Image: currentBase64, mediaType: currentMediaType })
+    })
+    .then(function(res){
+      return res.json().then(function(body){
+        if (!res.ok) throw new Error(body.error || 'Server error');
+        return body;
+      });
+    })
+    .then(function(parsed){
+      renderResult(parsed);
+      analyzeBtn.disabled = false;
+    })
+    .catch(function(err){
+      resultPanel.innerHTML = '<div class="error-box">Analysis failed — please try again with a clearer photo. (' +
+        (err && err.message ? err.message : 'network error') + ')</div>';
+      analyzeBtn.disabled = false;
+    });
+  });
+
+  function renderResult(r){
+    var mandiHtml = mandiSample.map(function(m){
+      return '<div class="mandi-chip"><div class="crop">' + m.crop + '</div><div class="price">' + m.price + '</div></div>';
+    }).join('');
+
+    var symptomsHtml = (r.symptoms || []).map(function(s){ return '<li>' + s + '</li>'; }).join('');
+    var treatHtml = (r.treatmentSteps || []).map(function(s){ return '<li>' + s + '</li>'; }).join('');
+    var prevHtml = (r.prevention || []).map(function(s){ return '<li>' + s + '</li>'; }).join('');
+
+    var html = ''
+      + '<div class="diag-head">'
+      +   '<div><h3>' + (r.issueName || 'Unknown') + '</h3><div class="crop">Crop: ' + (r.cropGuess || 'Unclear') + ' · Confidence: ' + (r.confidence || 'medium') + '</div></div>'
+      +   '<span class="pill ' + severityPillClass(r.severity) + '">' + (r.severity || 'low') + ' severity</span>'
+      + '</div>';
+
+    if (r.issueType === 'unclear') {
+      html += '<div class="note-box">' + (r.notes || 'Could not clearly identify the plant in this photo. Try a closer, well-lit shot of the leaf.') + '</div>';
+    } else {
+      if (symptomsHtml) html += '<div class="diag-block"><h4>Symptoms observed</h4><ul>' + symptomsHtml + '</ul></div>';
+      if (treatHtml) html += '<div class="diag-block"><h4>Treatment steps</h4><ul>' + treatHtml + '</ul></div>';
+      if (prevHtml) html += '<div class="diag-block"><h4>Prevention</h4><ul>' + prevHtml + '</ul></div>';
+
+      html += '<div class="advisory-grid">'
+        + '<div class="advisory-card"><div class="lbl">' + iconSvg('cloud') + ' Irrigation</div><p>' + (r.irrigationAdvice || '—') + '</p></div>'
+        + '<div class="advisory-card"><div class="lbl">' + iconSvg('rupee') + ' Fertilizer</div><p>' + (r.fertilizerAdvice || '—') + '</p></div>'
+        + '</div>';
+
+      if (r.notes) html += '<div class="note-box" style="margin-top:14px;">' + r.notes + '</div>';
+
+      html += '<div class="diag-block" style="margin-top:20px; margin-bottom:0;"><h4>Nearby mandi prices (sample data)</h4><div class="mandi-strip">' + mandiHtml + '</div></div>';
+    }
+
+    resultPanel.innerHTML = html;
+  }
+
+})();
+</script>
+
+</body>
+</html>
